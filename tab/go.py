@@ -211,6 +211,12 @@ def go_start_tab():
                         scale=0,
                         min_width=220,
                     )
+                    auto_fill_time_delayed_btn = gr.Button(
+                        "+1s",
+                        elem_classes="btb-soft-button",
+                        scale=0,
+                        min_width=80,
+                    )
                 with gr.Row():
                     start_delay_ms_ui = gr.Number(
                         label="开抢延迟（毫秒）",
@@ -260,7 +266,7 @@ def go_start_tab():
                 f'<div class="btb-card-note">配置预览失败：{html.escape(str(e))}</div>'
             )
 
-    def auto_fill_time(files, start_delay_ms, use_local_time):
+    def auto_fill_time(files, start_delay_ms, use_local_time, delay_seconds: int = 0):
         if not files:
             gr.Warning("请先上传至少一个抢票配置文件。")
             return ""
@@ -281,20 +287,26 @@ def go_start_tab():
         unique_sale_starts = sorted({sale_start for _, sale_start in sale_start_items})
         clock = create_time_service(use_local_time=use_local_time)
         delay_ms = DEFAULT_START_DELAY_MS if start_delay_ms is None else start_delay_ms
-        seconds_until_sale = latest_sale_start.timestamp() - clock.now()
-        if seconds_until_sale + delay_ms / 1000 <= 0:
+        autofill_start = latest_sale_start + datetime.timedelta(seconds=delay_seconds)
+        seconds_until_start = autofill_start.timestamp() - clock.now()
+        if seconds_until_start + delay_ms / 1000 <= 0:
             gr.Warning("计划开抢时间已过，不需要填写抢票时间。\n")
             return ""
 
-        autofill_value = latest_sale_start.strftime("%Y-%m-%dT%H:%M:%S")
+        autofill_value = autofill_start.strftime("%Y-%m-%dT%H:%M:%S")
+        delay_label = f"（晚{delay_seconds}秒）" if delay_seconds else ""
         if len(unique_sale_starts) == 1:
-            gr.Info("已自动填写抢票时间。\n")
+            gr.Info(f"已自动填写抢票时间{delay_label}。\n")
             return autofill_value
 
         gr.Warning(
-            "抢票的起始时间不一样，已自动填写为最晚的起售时间，确保所有票档届时都已开始抢票。\n"
+            "抢票的起始时间不一样，已自动填写为最晚的起售时间"
+            f"{delay_label}，确保所有票档届时都已开始抢票。\n"
         )
         return autofill_value
+
+    def auto_fill_time_delayed(files, start_delay_ms, use_local_time):
+        return auto_fill_time(files, start_delay_ms, use_local_time, delay_seconds=1)
 
     def split_proxies(https_proxy_list: list[str], task_num: int) -> list[list[str]]:
         assigned_proxies: list[list[str]] = [[] for _ in range(task_num)]
@@ -494,6 +506,24 @@ def go_start_tab():
     _auto_fill_time_tmp = gr.Textbox(visible=False)
     auto_fill_time_btn.click(
         fn=auto_fill_time,
+        inputs=[upload_ui, start_delay_ms_ui, use_local_time_ui],
+        outputs=_auto_fill_time_tmp,
+    ).then(
+        fn=None,
+        inputs=_auto_fill_time_tmp,
+        outputs=_time_tmp,
+        js="""
+        (value) => {
+            const input = document.getElementById("datetime");
+            if (input) {
+                input.value = value || "";
+            }
+            return value || "";
+        }
+        """,
+    )
+    auto_fill_time_delayed_btn.click(
+        fn=auto_fill_time_delayed,
         inputs=[upload_ui, start_delay_ms_ui, use_local_time_ui],
         outputs=_auto_fill_time_tmp,
     ).then(
