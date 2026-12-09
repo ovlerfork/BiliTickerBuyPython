@@ -1,12 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: patch automation <patch-automation@example.invalid>
 Date: Tue, 30 Jun 2026 09:43:25 +0000
-Subject: [PATCH 8/9] fix: encode Bark notification path segments
+Subject: [PATCH 9/9] fix: encode Bark notification path segments
 
 
 diff --git a/tests/test_bark_util.py b/tests/test_bark_util.py
 new file mode 100644
-index 0000000..787876b
+index 0000000..73900a5
 --- /dev/null
 +++ b/tests/test_bark_util.py
 @@ -0,0 +1,77 @@
@@ -59,7 +59,7 @@ index 0000000..787876b
 +        "内容 [#1] https://example.test/a/b",
 +    ]
 +    assert json.loads(calls["data"])["level"] == "critical"
-+    assert calls["timeout"] == 10
++    assert calls["timeout"] == notifier.timeout
 +    assert response.raise_called is True
 +
 +
@@ -88,7 +88,7 @@ index 0000000..787876b
 +    with pytest.raises(RuntimeError, match="Bark push failed"):
 +        notifier.send_message("title", "message")
 diff --git a/util/notifer/BarkUtil.py b/util/notifer/BarkUtil.py
-index a7ffe35..6a57d62 100644
+index 5af1c40..a79c993 100644
 --- a/util/notifer/BarkUtil.py
 +++ b/util/notifer/BarkUtil.py
 @@ -1,7 +1,7 @@
@@ -97,12 +97,12 @@ index a7ffe35..6a57d62 100644
  
 -from urllib.parse import urlparse
 +from urllib.parse import quote, urlparse
- from util.notifer.Notifier import NotifierBase
+ from util.notifer.Notifier import NotifierBase, DEFAULT_HTTP_TIMEOUT
  
  
-@@ -20,12 +20,26 @@ class BarkNotifier(NotifierBase):
+@@ -40,15 +40,29 @@ class BarkNotifier(NotifierBase):
              "level": "critical",  # 重要警告
-             "volume": "10",
+             "volume": self.volume,
          }
 -        if isinstance(self.token, str) and urlparse(self.token).scheme in {
 -            "http",
@@ -122,15 +122,17 @@ index a7ffe35..6a57d62 100644
 -            url = f"https://api.day.app/{self.token}/{title}/{message}"
 +            token = quote(token_text.strip("/"), safe="")
 +            url = f"https://api.day.app/{token}/{encoded_title}/{encoded_message}"
-+
-+        response = requests.post(url, headers=headers, data=json.dumps(data), timeout=10)
-+        response.raise_for_status()
+ 
+         response = requests.post(
+             url, headers=headers, data=json.dumps(data), timeout=self.timeout
+         )
+         response.raise_for_status()
 +
 +        try:
 +            result = response.json()
 +        except ValueError:
 +            return
- 
--        requests.post(url, headers=headers, data=json.dumps(data))
-+        if result.get("code") != 200:
++
++        code = result.get("code") if isinstance(result, dict) else None
++        if code is not None and code != 200:
 +            raise RuntimeError(f"Bark push failed: {result}")

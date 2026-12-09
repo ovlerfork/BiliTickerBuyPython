@@ -20,7 +20,7 @@ fi
 
 cd "$root"
 
-if ! git am --3way "${patches[@]}"; then
+if ! git am --3way --keep-cr "${patches[@]}"; then
   echo
   echo "Patch apply failed. Resolve the conflict, then run git am --continue, or abort with git am --abort."
   echo

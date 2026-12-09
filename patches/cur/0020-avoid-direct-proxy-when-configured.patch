@@ -5,10 +5,10 @@ Subject: [PATCH 3/9] fix: avoid direct proxy when proxies are configured
 
 
 diff --git a/tab/go.py b/tab/go.py
-index 9363df8..5f1ddb6 100644
+index 2504f8f..476ee3b 100644
 --- a/tab/go.py
 +++ b/tab/go.py
-@@ -51,10 +51,12 @@ def _build_task_log_path(filename: str) -> str:
+@@ -52,10 +52,12 @@ def _build_task_log_path(filename: str) -> str:
  
  
  def _build_task_proxy_list(
@@ -22,7 +22,7 @@ index 9363df8..5f1ddb6 100644
      if include_direct:
          return ["none", *proxies]
      return proxies
-@@ -321,7 +323,12 @@ def go_start_tab():
+@@ -336,7 +338,12 @@ def go_start_tab():
          ConfigDB.insert("requestInterval", interval)
  
          https_proxys = ConfigDB.get("https_proxy") or ""
@@ -37,7 +37,7 @@ index 9363df8..5f1ddb6 100644
              https_proxys,
              include_direct=include_direct_proxy,
 diff --git a/tests/test_local_fanout_proxy_strategy.py b/tests/test_local_fanout_proxy_strategy.py
-index 222ac79..7f10856 100644
+index b327fcc..59c2282 100644
 --- a/tests/test_local_fanout_proxy_strategy.py
 +++ b/tests/test_local_fanout_proxy_strategy.py
 @@ -156,6 +156,20 @@ def test_task_proxy_list_can_require_configured_proxy():

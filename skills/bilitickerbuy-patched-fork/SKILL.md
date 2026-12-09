@@ -52,7 +52,7 @@ Rebuild the patch from `main` instead of editing hunks by hand unless the fix is
 ```bash
 git fetch origin main dev --prune
 git switch -c refresh-<patch-name> origin/main
-git am --3way patches/cur/<patch-file>
+git am --3way --keep-cr patches/cur/<patch-file>
 # resolve conflicts or make the intended edits
 git add <changed-files>
 git commit --amend --no-edit

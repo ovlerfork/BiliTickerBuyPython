@@ -8,7 +8,7 @@ Branch roles:
 - `main`: upstream `main` with `.github/workflows` removed before pushing to this fork.
 - `latest`: generated branch: `main` plus `patches/cur/*.patch`, with `.github/workflows` removed before pushing.
 
-Patch files live in `patches/cur/` and are applied in filename order with `git am --3way`.
+Patch files live in `patches/cur/` and are applied in filename order with `git am --3way --keep-cr` (`--keep-cr` preserves upstream files that use CRLF line endings).
 
 Common commands:
 

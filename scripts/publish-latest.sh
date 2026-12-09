@@ -53,7 +53,7 @@ apply_patchset() {
     return 0
   fi
 
-  if ! git -C "$worktree" am --3way "${patches[@]}"; then
+  if ! git -C "$worktree" am --3way --keep-cr "${patches[@]}"; then
     echo
     echo "Patch apply failed against $base_ref."
     echo

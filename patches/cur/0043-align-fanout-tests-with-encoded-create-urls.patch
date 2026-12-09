@@ -1,11 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: patch-automation <patch-automation@example.invalid>
 Date: Tue, 7 Jul 2026 15:56:37 +0000
-Subject: [PATCH 9/9] test: align fanout tests with encoded create URLs
+Subject: [PATCH 8/9] test: align fanout tests with encoded create URLs
 
 
 diff --git a/tests/test_local_fanout_proxy_strategy.py b/tests/test_local_fanout_proxy_strategy.py
-index 7f10856..7645f15 100644
+index 59c2282..b3edbc7 100644
 --- a/tests/test_local_fanout_proxy_strategy.py
 +++ b/tests/test_local_fanout_proxy_strategy.py
 @@ -1,4 +1,5 @@
@@ -68,7 +68,7 @@ index 7f10856..7645f15 100644
  
      request._invalidate_h2_client()
  
-@@ -250,7 +281,10 @@ def test_replace_proxy_pool_updates_h2_client_options():
+@@ -288,7 +319,10 @@ def test_replace_proxy_pool_updates_h2_client_options():
  
  def test_proxy_pool_fanout_builds_one_create_connection_per_proxy():
      FakeH2Connection.instances = []
@@ -80,7 +80,7 @@ index 7f10856..7645f15 100644
      FakeH2Connection.post_errors_by_proxy = {}
      FakeH2Connection.post_responses_by_proxy = {}
      client = ProxyPoolCreateV2FanoutJA3H2Client(
-@@ -268,13 +302,9 @@ def test_proxy_pool_fanout_builds_one_create_connection_per_proxy():
+@@ -306,13 +340,9 @@ def test_proxy_pool_fanout_builds_one_create_connection_per_proxy():
      )
  
      assert response.status_code == 200
@@ -97,7 +97,7 @@ index 7f10856..7645f15 100644
      assert sorted(instance.proxy_url for instance in business_connections) == [
          "http://127.0.0.1:18080",
          "socks5://127.0.0.1:19090",
-@@ -283,7 +313,9 @@ def test_proxy_pool_fanout_builds_one_create_connection_per_proxy():
+@@ -321,7 +351,9 @@ def test_proxy_pool_fanout_builds_one_create_connection_per_proxy():
  
  def test_proxy_pool_fanout_can_use_direct_single_source():
      FakeH2Connection.instances = []
@@ -108,7 +108,7 @@ index 7f10856..7645f15 100644
      FakeH2Connection.post_errors_by_proxy = {}
      FakeH2Connection.post_responses_by_proxy = {}
      client = ProxyPoolCreateV2FanoutJA3H2Client(
-@@ -298,13 +330,9 @@ def test_proxy_pool_fanout_can_use_direct_single_source():
+@@ -336,13 +368,9 @@ def test_proxy_pool_fanout_can_use_direct_single_source():
      )
  
      assert response.status_code == 200
@@ -125,7 +125,7 @@ index 7f10856..7645f15 100644
      assert len(business_connections) == 2
      assert {instance.source_ip for instance in business_connections} == {None}
      assert {instance.proxy_url for instance in business_connections} == {None}
-@@ -312,7 +340,9 @@ def test_proxy_pool_fanout_can_use_direct_single_source():
+@@ -350,7 +378,9 @@ def test_proxy_pool_fanout_can_use_direct_single_source():
  
  def test_proxy_pool_fanout_detects_percent_encoded_create_v2_path():
      FakeH2Connection.instances = []
@@ -136,7 +136,7 @@ index 7f10856..7645f15 100644
      FakeH2Connection.post_errors_by_proxy = {}
      FakeH2Connection.post_responses_by_proxy = {}
      client = ProxyPoolCreateV2FanoutJA3H2Client(
-@@ -330,11 +360,7 @@ def test_proxy_pool_fanout_detects_percent_encoded_create_v2_path():
+@@ -366,11 +396,7 @@ def test_proxy_pool_fanout_detects_percent_encoded_create_v2_path():
      )
  
      assert response.status_code == 200

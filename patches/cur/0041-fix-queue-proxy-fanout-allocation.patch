@@ -5,10 +5,10 @@ Subject: [PATCH 6/9] fix queue proxy fanout allocation
 
 
 diff --git a/tab/go.py b/tab/go.py
-index d1354ef..96518bb 100644
+index 0bc9722..b37d207 100644
 --- a/tab/go.py
 +++ b/tab/go.py
-@@ -108,20 +108,22 @@ def _queue_worker_count(
+@@ -109,20 +109,22 @@ def _queue_worker_count(
      multiplier: int,
      fill_strategy: str = QUEUE_PROXY_FANOUT_FILL_STRATEGY_DEFAULT,
  ) -> int:
@@ -39,7 +39,7 @@ index d1354ef..96518bb 100644
  
  
  def _fanout_strategy_uses_pool(strategy: str) -> bool:
-@@ -556,22 +558,26 @@ def go_start_tab():
+@@ -574,22 +576,26 @@ def go_start_tab():
                      fill_strategy=queue_proxy_fanout_fill_strategy,
                  )
  
@@ -77,7 +77,7 @@ index d1354ef..96518bb 100644
                          try:
                              proc = launch_task(
                                  current_file,
-@@ -583,9 +589,10 @@ def go_start_tab():
+@@ -601,9 +607,10 @@ def go_start_tab():
                          except Exception as exc:
                              logger.exception(exc)
  
@@ -90,7 +90,7 @@ index d1354ef..96518bb 100644
                          daemon=True,
                      ).start()
 diff --git a/task/buy.py b/task/buy.py
-index 548493f..e594943 100644
+index 397d538..f191050 100644
 --- a/task/buy.py
 +++ b/task/buy.py
 @@ -17,10 +17,7 @@ import qrcode
@@ -105,7 +105,7 @@ index 548493f..e594943 100644
  
  from app_cmd.config.BuyConfig import BuyConfig
  from app_cmd.config.QueueProxyFanoutPolicy import (
-@@ -237,6 +234,26 @@ class _CoolingFanoutLane:
+@@ -308,6 +305,26 @@ class _CoolingFanoutLane:
      ready_at: float
  
  
@@ -132,7 +132,7 @@ index 548493f..e594943 100644
  def _find_successful_fanout_result(
      results: list[_CreateFanoutResult],
  ) -> _CreateFanoutResult | None:
-@@ -527,7 +544,7 @@ def buy_stream(config: BuyConfig):
+@@ -598,7 +615,7 @@ def buy_stream(config: BuyConfig):
      proxy_backoff = ProxyBackoff(max_seconds=config.proxy_backoff_max_seconds)
      is_hot_project = bool(tickets_info.get("is_hot_project", False))
      # use_local_token = bool(config.use_local_token)
@@ -141,7 +141,7 @@ index 548493f..e594943 100644
      token_payload = _build_token_payload(tickets_info)
      request_interval = max(1, int(config.interval or 1000))
      effective_retry_limit = max(1, int(config.create_retry_limit))
-@@ -553,14 +570,12 @@ def buy_stream(config: BuyConfig):
+@@ -649,14 +666,12 @@ def buy_stream(config: BuyConfig):
      ]
  
      def create_fanout_lane(proxy: str) -> _CreateFanoutLane:
